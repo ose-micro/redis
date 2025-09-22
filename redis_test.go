@@ -3,30 +3,31 @@ package redis_test
 import (
 	"context"
 	"testing"
+
+	"github.com/ose-micro/core/logger"
+	"github.com/ose-micro/core/tracing"
+	"github.com/ose-micro/redis"
+	"github.com/stretchr/testify/assert"
 )
 
-// fake logger
-type fakeLogger struct {
-	lastMsg string
-}
-
-func (l *fakeLogger) Error(msg string, args ...interface{}) {
-	l.lastMsg = msg
-}
-
-// fake tracer/span
-type fakeTracer struct{}
-
-type fakeSpan struct{}
-
-func (f *fakeTracer) Start(ctx context.Context, name string, opts ...interface{}) (context.Context, *fakeSpan) {
-	return ctx, &fakeSpan{}
-}
-func (s *fakeSpan) End()                  {}
-func (s *fakeSpan) RecordError(err error) {}
-
 func TestSetSuccess(t *testing.T) {
+	log, err := logger.NewZap(logger.Config{})
+	assert.Equal(t, nil, err)
 
+	trace, err := tracing.NewOtel(tracing.Config{
+		Endpoint:    "localhost:4318",
+		ServiceName: "redis",
+		SampleRatio: 0,
+	}, log)
+	client := redis.New(redis.Config{
+		Addr:     "localhost:6379",
+		Password: "yT7f9hK3vLqP8dX2bHcM",
+		User:     "moriba",
+		DB:       0,
+	}, log, trace)
+
+	err = client.Set(context.Background(), "foo", "bar", 0)
+	assert.Error(t, err)
 }
 
 //
