@@ -9,6 +9,7 @@ import (
 type Config struct {
 	Addr     string `mapstructure:"addr"`
 	Password string `mapstructure:"password"`
+	User     string `mapstructure:"user"`
 	DB       int    `mapstructure:"db"`
 }
 
@@ -24,6 +25,7 @@ func New(cfg Config, log logger.Logger, tracer tracing.Tracer) *Client {
 		Addr:     cfg.Addr,
 		Password: cfg.Password,
 		DB:       cfg.DB,
+		Username: cfg.User,
 	})
 	return &Client{rdb: rdb, log: log, tracer: tracer}
 }
